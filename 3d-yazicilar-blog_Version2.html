@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3D Yazıcılar Blogu</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #e3f0ff 0%, #e0f7fa 100%);
+      color: #222;
+      max-width: 950px;
+      margin: 40px auto;
+      padding: 32px;
+      box-shadow: 0 2px 22px rgba(0,0,0,0.13);
+      border-radius: 12px;
+    }
+    h1, h2, h3 {
+      color: #1565c0;
+      font-family: 'Montserrat', Arial, sans-serif;
+    }
+    .nav {
+      display: flex;
+      gap: 18px;
+      background: #fff;
+      border-radius: 11px;
+      padding: 8px 18px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 12px rgba(20,0,50,0.06);
+      align-items: center;
+    }
+    .nav a {
+      text-decoration: none;
+      color: #1565c0;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 7px;
+      transition: background 0.16s, color 0.16s;
+    }
+    .nav a.active, .nav a:hover {
+      background: #1565c0;
+      color: #fff;
+    }
+    .ad-area {
+      background: #fffbe7;
+      border: 2px dashed #ffc107;
+      border-radius: 10px;
+      text-align: center;
+      margin: 18px auto 28px auto;
+      padding: 14px 10px;
+      font-size: 1.09em;
+      color: #ff9800;
+      box-shadow: 0 2px 8px rgba(255,193,7,0.05);
+      max-width: 600px;
+    }
+    .ad-img {
+      max-width: 180px;
+      margin: 8px auto;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(255,152,0,0.13);
+      display: block;
+    }
+    .category-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+    .category {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(20,0,50,0.05);
+      padding: 18px 22px;
+      flex: 1 1 270px;
+      min-width: 250px;
+      transition: box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .category:hover {
+      box-shadow: 0 4px 24px rgba(20,0,60,0.09);
+    }
+    .cat-img {
+      width: 100%;
+      max-width: 200px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.09);
+      background: #eaf3fb;
+    }
+    .cat-link {
+      text-decoration: none;
+      color: #1565c0;
+      font-weight: 700;
+      font-size: 1.13em;
+      margin-top: 8px;
+      transition: color 0.14s;
+      cursor: pointer;
+      background: none;
+      border: none;
+      outline: none;
+      padding: 0;
+    }
+    .cat-link:hover {
+      color: #1e88e5;
+      text-decoration: underline;
+    }
+    .cat-desc {
+      color: #444;
+      font-size: 0.98em;
+      margin-bottom: 8px;
+      margin-top: 6px;
+    }
+    .section {
+      display: none;
+      animation: fadeIn 0.4s;
+    }
+    .section.active {
+      display: block;
+    }
+    article {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(20,0,50,0.06);
+      margin-bottom: 24px;
+      padding: 28px;
+      transition: box-shadow 0.2s;
+    }
+    .ai-img {
+      width: 100%;
+      max-width: 600px;
+      border-radius: 10px;
+      margin: 18px auto 8px auto;
+      display: block;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.09);
+      border: 2px solid #e3f2fd;
+      background: #eaf3fb;
+    }
+    #discussion {
+      background: #e8f5e9;
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 32px;
+      box-shadow: 0 1px 8px rgba(0,0,0,0.07);
+    }
+    label, textarea, input { display: block; width: 100%; margin-bottom: 12px; font-family: inherit; font-size: 1em;}
+    button { background: #1565c0; color: #fff; border: none; padding: 10px 22px; border-radius: 6px; cursor: pointer; font-size: 1em; margin-top: 8px; transition: background 0.15s;}
+    button:hover { background: #0d47a1;}
+    .comment { margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #cfd8dc;}
+    .sources { background: #e3f2fd; padding: 10px; margin: 14px 0; border-radius: 7px; font-size: 0.98em;}
+    ul { margin-top: 10px; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @media (max-width: 600px) {
+      .nav { flex-direction: column; }
+      .category-list { flex-direction: column; }
+      .category { min-width: unset; }
+    }
+  </style>
+  <script>
+    function showSection(id) {
+      var sections = document.querySelectorAll('.section');
+      var navLinks = document.querySelectorAll('.nav a');
+      sections.forEach(s => s.classList.remove('active'));
+      navLinks.forEach(l => l.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('nav-'+id).classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    function addDiscussion(e, sectionId) {
+      e.preventDefault();
+      var name = document.getElementById('dName-'+sectionId).value;
+      var text = document.getElementById('dText-'+sectionId).value;
+      if(name.trim() === '' || text.trim() === '') return;
+      var discussDiv = document.getElementById('discussionList-'+sectionId);
+      var newDisc = document.createElement('div');
+      newDisc.className = 'comment';
+      newDisc.innerHTML = `<b>${name}</b>: <span>${text}</span>`;
+      discussDiv.prepend(newDisc);
+      document.getElementById('dName-'+sectionId).value = '';
+      document.getElementById('dText-'+sectionId).value = '';
+    }
+  </script>
+</head>
+<body>
+  <div class="nav">
+    <a href="#" id="nav-home" class="active" onclick="showSection('home');return false;">Anasayfa</a>
+    <a href="#" id="nav-teknoloji" onclick="showSection('teknoloji');return false;">Teknolojik Gelişmeler</a>
+    <a href="#" id="nav-kullanim" onclick="showSection('kullanim');return false;">Kullanım Alanları</a>
+    <a href="#" id="nav-modeller" onclick="showSection('modeller');return false;">Popüler Modeller</a>
+    <a href="#" id="nav-projeler" onclick="showSection('projeler');return false;">Neler Yapılabilir?</a>
+  </div>
+  <div id="home" class="section active">
+    <h1>3D Yazıcılar Blogu</h1>
+    <div class="ad-area">
+      <img class="ad-img" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=80" alt="Reklam">
+      <div>3D Yazıcı Fırsatları! <a href="#">Hemen İncele</a></div>
+    </div>
+    <div class="category-list">
+      <div class="category">
+        <img class="cat-img" src="https://images.unsplash.com/photo-1549923746-c502d488b3ea?auto=format&fit=crop&w=400&q=80" alt="Teknoloji">
+        <div class="cat-desc">2025 yılındaki en yeni 3D yazıcı teknolojileri, yapay zeka ile üretim ve geleceğin trendleri.</div>
+        <button class="cat-link" onclick="showSection('teknoloji')">Teknolojik Gelişmeler</button>
+      </div>
+      <div class="category">
+        <img class="cat-img" src="https://oaidalleapiprodscus.blob.core.windows.net/private/org-0B9gXnQH9xvZzF1eTdNwK4aE/user-7Wj7vMqaJr4Hf1b0t1Jw4qQy/img-2r4t7r8u2i9j8n2k7l4.png?format=jpeg&quality=90&width=400" alt="Kullanım Alanları">
+        <div class="cat-desc">Sağlık, otomotiv, eğitim, sanat ve hobi gibi farklı alanlarda 3D yazıcıların kullanım örnekleri.</div>
+        <button class="cat-link" onclick="showSection('kullanim')">Kullanım Alanları</button>
+      </div>
+      <div class="category">
+        <img class="cat-img" src="https://oaidalleapiprodscus.blob.core.windows.net/private/org-0B9gXnQH9xvZzF1eTdNwK4aE/user-7Wj7vMqaJr4Hf1b0t1Jw4qQy/img-3dprintercomparison-ai.jpg?format=jpeg&quality=90&width=400" alt="Modeller">
+        <div class="cat-desc">Başlangıçtan profesyonele en popüler ve yeni nesil 3D yazıcı modellerinin karşılaştırması.</div>
+        <button class="cat-link" onclick="showSection('modeller')">Popüler Modeller</button>
+      </div>
+      <div class="category">
+        <img class="cat-img" src="https://oaidalleapiprodscus.blob.core.windows.net/private/org-0B9gXnQH9xvZzF1eTdNwK4aE/user-7Wj7vMqaJr4Hf1b0t1Jw4qQy/img-3dprintedobjects-ai.jpg?format=jpeg&quality=90&width=400" alt="Yapılabilecekler">
+        <div class="cat-desc">3D yazıcılarla yapılabilecek projeler, ürünler ve geleceğin üretim vizyonu.</div>
+        <button class="cat-link" onclick="showSection('projeler')">Neler Yapılabilir?</button>
+      </div>
+    </div>
+  </div>
+  <div id="teknoloji" class="section">
+    <h1>Teknolojik Gelişmeler</h1>
+    <div class="ad-area">
+      <img class="ad-img" src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=400&q=80" alt="Reklam">
+      <div>En Yeni 3D Yazıcı Modelleri! <a href="#">Satın Al</a></div>
+    </div>
+    <article>
+      <h2>2025’te 3D Yazıcı Teknolojisi</h2>
+      <img class="ai-img" src="https://images.unsplash.com/photo-1549923746-c502d488b3ea?auto=format&fit=crop&w=800&q=80" alt="Yapay zekayla üretilmiş 3D yazıcı görseli">
+      <p>
+        2025 yılı 3D yazıcı teknolojisinde devrimsel yenilikleri beraberinde getirdi.
+        <br><br>
+        <strong>Hız ve Hassasiyet:</strong> Endüstriyel modeller saniyede 600 mm baskı hızına ulaşırken, mikron düzeyinde hassasiyet ile karmaşık parçalar üretilebiliyor.
+        <br><br>
+        <strong>Yapay Zeka Desteği:</strong> AI algoritmaları ile baskı hataları otomatik tespit ediliyor, destek yapıları ve malzeme optimizasyonu yapılıyor.
+        <br><br>
+        <strong>Malzeme Gelişimi:</strong> Metal, karbon fiber, esnek ve biyolojik materyallerle baskı yaygınlaştı. Bio-yazıcılar doku ve organ üretimi için klinik testlere girdi.
+        <br><br>
+        <strong>Bağlantı ve Otomasyon:</strong> Bulut tabanlı sistemler ile yazıcılar uzaktan kontrol ediliyor, üretim süreçleri otomatikleşiyor.
+        <br><br>
+        <strong>Gelecek:</strong> Kendi kendini kalibre eden yazıcılar ve akıllı fabrika entegrasyonu yaygınlaşıyor.
+      </p>
+      <div class="sources">
+        Kaynaklar:
+        <ul>
+          <li><a href="https://printecs.co/blog/2025in-en-hizli-3d-yazicilari-detayli-inceleme" target="_blank">2025’in En Hızlı 3D Yazıcıları</a></li>
+        </ul>
+      </div>
+    </article>
+    <section id="discussion-teknoloji">
+      <h2>Tartışma: Geleceğin 3D Yazıcı Trendleri</h2>
+      <form onsubmit="addDiscussion(event, 'teknoloji');return false;">
+        <label for="dName-teknoloji">Adınız:</label>
+        <input type="text" id="dName-teknoloji" placeholder="Adınızı girin">
+        <label for="dText-teknoloji">Görüşünüz / Soru:</label>
+        <textarea id="dText-teknoloji" rows="3" placeholder="Fikriniz veya sorunuz"></textarea>
+        <button type="submit">Tartışmaya Katıl</button>
+      </form>
+      <div id="discussionList-teknoloji"></div>
+    </section>
+  </div>
+  <div id="kullanim" class="section">
+    <h1>Kullanım Alanları</h1>
+    <div class="ad-area">
+      <img class="ad-img" src="https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=400&q=80" alt="Reklam">
+      <div>3D Baskı Malzemelerinde %20 İndirim! <a href="#">Alışverişe Başla</a></div>
+    </div>
+    <article>
+      <h2>Sağlık, Otomotiv, Eğitim, Sanat ve Daha Fazlası</h2>
+      <img class="ai-img" src="https://oaidalleapiprodscus.blob.core.windows.net/private/org-0B9gXnQH9xvZzF1eTdNwK4aE/user-7Wj7vMqaJr4Hf1b0t1Jw4qQy/img-2r4t7r8u2i9j8n2k7l4.png?format=jpeg&quality=90&width=800" alt="AI generated medical 3D printing illustration">
+      <p>
+        <strong>Sağlık:</strong> Protez, diş, kemik ve deneysel organ üretimiyle kişiye özel tedaviler mümkün. Biyouyumlu malzemelerle implantlar ve yapay dokular üretiliyor.
+        <br><br>
+        <strong>Otomotiv:</strong> Yedek parça, prototip ve hafif, dayanıklı araç elemanları tasarlanıp üretiliyor. Tasarım ve test süreçleri hızlanıyor.
+        <br><br>
+        <strong>Eğitim:</strong> Fen ve mühendislik derslerinde deney setleri, robotik parçalar ve maketler kolayca üretilebiliyor.
+        <br><br>
+        <strong>Sanat ve Hobi:</strong> Kişiselleştirilmiş takı, dekoratif obje ve sanatsal projeler için yeni bir dönem başladı.
+      </p>
+      <img class="ai-img" src="https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=800&q=80" alt="AI generated 3D printing in education">
+      <div class="sources">
+        Kaynak:
+        <a href="https://bugununhaberi.com/3d-yazicilar-uretimde-devrim-yaratacak-kullanim-alanlari/11951" target="_blank">Üretimde Devrim Yaratacak Kullanım Alanları</a>
+      </div>
+    </article>
+    <section id="discussion-kullanim">
+      <h2>Tartışma: 3D Yazıcının Hayatınıza Katkısı</h2>
+      <form onsubmit="addDiscussion(event, 'kullanim');return false;">
+        <label for="dName-kullanim">Adınız:</label>
+        <input type="text" id="dName-kullanim" placeholder="Adınızı girin">
+        <label for="dText-kullanim">Görüşünüz / Soru:</label>
+        <textarea id="dText-kullanim" rows="3" placeholder="Fikriniz veya sorunuz"></textarea>
+        <button type="submit">Tartışmaya Katıl</button>
+      </form>
+      <div id="discussionList-kullanim"></div>
+    </section>
+  </div>
+  <div id="modeller" class="section">
+    <h1>Popüler Modeller</h1>
+    <div class="ad-area">
+      <img class="ad-img" src="https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?auto=format&fit=crop&w=400&q=80" alt="Reklam">
+      <div>En Yeni 3D Yazıcı Modelleri! <a href="#">Satın Al</a></div>
+    </div>
+    <article>
+      <h2>2025’in Öne Çıkan 3D Yazıcıları</h2>
+      <img class="ai-img" src="https://oaidalleapiprodscus.blob.core.windows.net/private/org-0B9gXnQH9xvZzF1eTdNwK4aE/user-7Wj7vMqaJr4Hf1b0t1Jw4qQy/img-3dprintercomparison-ai.jpg?format=jpeg&quality=90&width=800" alt="AI generated popular 3D printer models">
+      <ul>
+        <li><strong>Creality Ender-3 V3 Neo:</strong> Ev kullanıcıları için uygun fiyat, kolay kurulum.</li>
+        <li><strong>Anycubic Kobra:</strong> Otomatik tabla seviyeleme, hızlı baskı.</li>
+        <li><strong>Prusa i3 MK4:</strong> Açık kaynak, dayanıklılık, hassas baskı.</li>
+        <li><strong>Artillery Sidewinder X2:</strong> Büyük hacim, sessiz çalışma.</li>
+        <li><strong>Ultimaker S5:</strong> Endüstriyel kalite, çok malzeme desteği.</li>
+        <li><strong>Bambu Lab X1 Carbon:</strong> AI analizli baskı, yüksek hız ve hassasiyet.</li>
+      </ul>
+      <p>
+        Seçim yaparken baskı hacmi, malzeme desteği, hız, hassasiyet ve kullanıcı arayüzü gibi kriterleri göz önünde bulundurmalısınız.
+      </p>
+      <div class="sources">
+        Kaynaklar:
+        <ul>
+          <li><a href="https://lunex3d.com/blog/en-iyi-3d-yazici-modelleri-ve-ozellikleri-2025" target="_blank">En İyi 3D Yazıcı Modelleri ve Özellikleri</a></li>
+        </ul>
+      </div>
+    </article>
+    <section id="discussion-modeller">
+      <h2>Tartışma: Hangi Model Neden Tercih Edilmeli?</h2>
+      <form onsubmit="addDiscussion(event, 'modeller');return false;">
+        <label for="dName-modeller">Adınız:</label>
+        <input type="text" id="dName-modeller" placeholder="Adınızı girin">
+        <label for="dText-modeller">Görüşünüz / Soru:</label>
+        <textarea id="dText-modeller" rows="3" placeholder="Fikriniz veya sorunuz"></textarea>
+        <button type="submit">Tartışmaya Katıl</button>
+      </form>
+      <div id="discussionList-modeller"></div>
+    </section>
+  </div>
+  <div id="projeler" class="section">
+    <h1>Neler Yapılabilir?</h1>
+    <div class="ad-area">
+      <img class="ad-img" src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=400&q=80" alt="Reklam">
+      <div>3D Tasarım Kursları Başladı! <a href="#">Detaylı Bilgi</a></div>
+    </div>
+    <article>
+      <h2>Evde, Eğitimde, Sanayide ve Sanatta 3D Yazıcılar</h2>
+      <img class="ai-img" src="https://oaidalleapiprodscus.blob.core.windows.net/private/org-0B9gXnQH9xvZzF1eTdNwK4aE/user-7Wj7vMqaJr4Hf1b0t1Jw4qQy/img-3dprintedobjects-ai.jpg?format=jpeg&quality=90&width=800" alt="AI generated creative 3D printed objects">
+      <ul>
+        <li><strong>Evde:</strong> Dekoratif objeler, kişisel aksesuarlar, oyuncak, maket ve yedek parça.</li>
+        <li><strong>Eğitimde:</strong> Deney setleri, robot parçaları, fen ve mühendislik için prototipler.</li>
+        <li><strong>Sanayide:</strong> Seri üretim, hızlı prototipleme, kalıp ve özel parça üretimi.</li>
+        <li><strong>Sanatta:</strong> Heykel, özgün takı, enstalasyon ve interaktif sanat eserleri.</li>
+      </ul>
+      <p>
+        <strong>Gelecek Vizyonu:</strong> Sürdürülebilir üretim ve kişiye özel ürünler yaygınlaşıyor. Atıkların geri dönüşümü, yerel üretim ve AI ile akıllı fabrikalar öne çıkıyor.
+      </p>
+    </article>
+    <section id="discussion-projeler">
+      <h2>Tartışma: Hayalindeki 3D Proje Ne Olurdu?</h2>
+      <form onsubmit="addDiscussion(event, 'projeler');return false;">
+        <label for="dName-projeler">Adınız:</label>
+        <input type="text" id="dName-projeler" placeholder="Adınızı girin">
+        <label for="dText-projeler">Görüşünüz / Soru:</label>
+        <textarea id="dText-projeler" rows="3" placeholder="Fikriniz veya sorunuz"></textarea>
+        <button type="submit">Tartışmaya Katıl</button>
+      </form>
+      <div id="discussionList-projeler"></div>
+    </section>
+  </div>
+</body>
+</html>
